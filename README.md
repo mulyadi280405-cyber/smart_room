@@ -1,92 +1,72 @@
-# SmartRoom — Proyek Akhir Pemrograman Mobile (Tahap 1 / Minggu 1)
+# SmartRoom
 
-Aplikasi Android berbasis Flutter untuk **monitoring suhu ruangan dan otomasi pendingin laboratorium** (Soal D: SmartRoom).
-
-> **Catatan:** Arsip ZIP ini berisi kode sumber fondasi **Tahap 1 (Minggu 1)** — model, state management `Provider`, dan kerangka navigasi multi-halaman — serta draf proposal singkat. Folder platform native (`android/`, dll.) tidak disertakan agar arsip tetap ringan dan bebas konflik path SDK.
+Aplikasi Android berbasis Flutter untuk memantau suhu ruangan dan mengatur otomasi pendingin laboratorium. Dibuat untuk proyek akhir mata kuliah Praktikum Pemrograman Mobile.
 
 ## Anggota Kelompok
-- `[Nama 1]` — `[NIM 1]`
-- `[Nama 2]` — `[NIM 2]`
-- `[Nama 3]` — `[NIM 3]`
+- Muhammad Mulyadi Sukri (241011140)
+- Jeremia Anderson Sipayung (241011096)
+- M Haydar (241011132)
 
-## Cara Membuka dan Menjalankan Project
+## Fitur
 
-1. Ekstrak file `smart_room_tahap1.zip`.
-2. Buka folder `smart_room` menggunakan **VS Code** atau **Android Studio**.
-3. Buka terminal di dalam folder `smart_room`, lalu jalankan perintah berikut untuk membuat folder platform Android (file di `lib/`, `pubspec.yaml`, dan `test/` tidak akan tertimpa):
+Yang sudah jalan (Minggu 1):
+- Halaman Welcome, Dashboard perangkat, Detail Perangkat, Aturan Otomasi, Log Kejadian, Cuaca Luar (kerangka), dan Pengaturan.
+- Drawer navigasi dan pengiriman data objek `SmartDevice` antar halaman.
+- State management pakai Provider (`MultiProvider`):
+  - `ThemeState` untuk mode gelap/terang.
+  - `AutomationState` untuk daftar perangkat, atur set point suhu, saklar otomasi, simulasi suhu, dan log kejadian.
 
-   ```bash
-   flutter create . --project-name smart_room --platforms android
-   ```
+Yang menyusul (Minggu 2 - 4):
+- Ambil data suhu luar ruangan dari API Open-Meteo dan kirim laporan insiden (`POST`).
+- Simpan tema dan preferensi di `shared_preferences`, serta cache dan draf laporan offline di SQLite.
+- Login email/password, sync data perangkat dan log realtime lewat Firebase Firestore, plus notifikasi FCM.
+- Unit test, widget test, integration test, dan build APK/AAB release.
 
-4. Unduh dependency dan cek analisis kode:
+## API yang Dipakai (Rencana)
+- Open-Meteo (`https://api.open-meteo.com`) untuk data suhu luar ruangan (`GET`).
+- JSONPlaceholder (`https://jsonplaceholder.typicode.com/posts`) untuk simulasi kirim laporan insiden (`POST`).
 
-   ```bash
-   flutter pub get
-   flutter analyze
-   flutter test
-   ```
+## Rancangan Struktur Data
 
-5. Jalankan aplikasi di emulator atau perangkat Android:
+SQLite (`smart_room.db`):
+- `devices_cache` (`id`, `name`, `location`, `temperature`, `is_cooler_on`, `updated_at`)
+- `weather_cache` (`id`, `city`, `temperature`, `wind_speed`, `fetched_at`)
+- `pending_reports` (`id`, `title`, `body`, `created_at`, `synced`)
 
-   ```bash
-   flutter run
-   ```
+Firestore:
+- `users/{uid}` -> `name`, `nim`, `email`, `age`, `role`, `fcmToken`, `setPoint`, `automationEnabled`, `createdAt`
+- `users/{uid}/devices/{deviceId}` -> `name`, `location`, `temperature`, `isCoolerOn`, `updatedAt`
+- `users/{uid}/logs/{logId}` -> `deviceName`, `temperature`, `setPoint`, `message`, `isAlert`, `createdAt`
 
-6. Inisialisasi Git untuk *check-off* Minggu 1:
+## Cara Menjalankan
 
-   ```bash
-   git init
-   git add .
-   git commit -m "feat(minggu-1): tambah model, kerangka Provider, dan navigasi SmartRoom"
-   ```
+Pastikan Flutter SDK sudah terpasang dan emulator/HP Android sudah terhubung.
 
-## Persiapan Firebase (Lanjutan Minggu 1)
-1. Buat project baru di Firebase Console (mis. `smart-room-ith`).
-2. Aktifkan **Authentication > Email/Password** dan buat **Cloud Firestore Database** (*production mode*).
-3. Jalankan `firebase login` lalu `flutterfire configure` di folder root `smart_room/` (pilih platform **Android**).
-
-## Fitur Tahap 1 (Sudah Aktif)
-- Navigasi multi-halaman (7 halaman): `WelcomePage`, `DashboardPage` (dengan `Drawer`), `DeviceDetailPage` (passing object `SmartDevice`), `AutomationPage`, `OutdoorWeatherPage` (kerangka Tahap 2), `LogsPage`, dan `SettingsPage`.
-- State management dengan `MultiProvider`, `ThemeState` (Mode Gelap/Terang), dan `AutomationState` (daftar perangkat, set point suhu, saklar otomasi, simulasi suhu, dan log kejadian).
-- Penggunaan `context.watch`, `context.select`, `context.read`, `Consumer`, dan `Selector`.
-
-## Struktur Folder
-```text
-smart_room/
-├── lib/
-│   ├── main.dart
-│   ├── models/
-│   │   ├── room_log.dart
-│   │   └── smart_device.dart
-│   ├── state/
-│   │   ├── automation_state.dart
-│   │   └── theme_state.dart
-│   ├── services/          # (Tahap 2 & 3)
-│   ├── storage/           # (Tahap 2)
-│   ├── messaging/         # (Tahap 3)
-│   └── pages/
-│       ├── automation_page.dart
-│       ├── dashboard_page.dart
-│       ├── device_detail_page.dart
-│       ├── logs_page.dart
-│       ├── outdoor_weather_page.dart
-│       ├── settings_page.dart
-│       └── welcome_page.dart
-├── test/
-│   ├── helpers/
-│   ├── unit/
-│   ├── widget/
-│   └── widget_test.dart
-├── integration_test/
-├── tool/
-├── analysis_options.yaml
-├── PROPOSAL_SMARTROOM.md
-├── pubspec.yaml
-└── README.md
+```bash
+flutter pub get
+flutter run
 ```
 
-## Tahap Berikutnya
-- **Tahap 2 (Minggu 2):** REST API Open-Meteo (`GET`) + laporan insiden (`POST`), `shared_preferences`, dan SQLite *offline-first* beserta sinkronisasi draf.
-- **Tahap 3 (Minggu 3):** Firebase Auth (`AuthGate`), Cloud Firestore realtime + Security Rules, FCM, unit/widget/integration test, dan DevTools.
-- **Tahap 4 (Minggu 4):** App icon, splash screen, signing keystore, build release APK & AAB, dokumentasi laporan PDF, dan video demo.
+Untuk cek kode dan menjalankan test:
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Struktur Folder `lib/`
+
+```text
+lib/
+├── main.dart
+├── models/       # smart_device.dart, room_log.dart
+├── state/        # automation_state.dart, theme_state.dart
+├── pages/        # welcome, dashboard, device_detail, automation, logs, outdoor_weather, settings
+├── services/     # diisi di tahap API & Firebase
+├── storage/      # diisi di tahap SQLite & shared_preferences
+└── messaging/    # diisi di tahap FCM
+```
+
+## Catatan
+- Proposal proyek ada di file `PROPOSAL_SMARTROOM.md`.
+- File kredensial seperti `android/key.properties` dan `*.jks` diabaikan lewat `.gitignore`.
