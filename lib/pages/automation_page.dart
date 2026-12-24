@@ -17,7 +17,7 @@ class AutomationPage extends StatelessWidget {
               title: const Text('Aktifkan Otomasi Pendingin'),
               subtitle: const Text(
                 'Pendingin menyala otomatis jika suhu ruangan melebihi set point. '
-                'Pengaturan disimpan permanen di perangkat.',
+                'Pengaturan disimpan permanen di perangkat dan cloud.',
               ),
               value: state.automationEnabled,
               onChanged: (v) =>

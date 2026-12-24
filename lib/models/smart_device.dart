@@ -50,4 +50,27 @@ class SmartDevice {
         updatedAt: DateTime.tryParse(map['updated_at'] as String? ?? '') ??
             DateTime.now(),
       );
+
+  Map<String, dynamic> toFirestore() => {
+        'id': id,
+        'name': name,
+        'location': location,
+        'temperature': temperature,
+        'isCoolerOn': isCoolerOn,
+        'updatedAt': updatedAt.toIso8601String(),
+      };
+
+  factory SmartDevice.fromFirestore(
+    Map<String, dynamic> map, {
+    String? docId,
+  }) =>
+      SmartDevice(
+        id: (map['id'] as String?) ?? docId ?? '',
+        name: (map['name'] as String?) ?? 'Perangkat',
+        location: (map['location'] as String?) ?? '-',
+        temperature: (map['temperature'] as num?)?.toDouble() ?? 25.0,
+        isCoolerOn: (map['isCoolerOn'] as bool?) ?? false,
+        updatedAt: DateTime.tryParse(map['updatedAt'] as String? ?? '') ??
+            DateTime.now(),
+      );
 }

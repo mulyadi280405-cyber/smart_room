@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "646487631082",
+    "project_id": "smart-room-80860",
+    "storage_bucket": "smart-room-80860.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:646487631082:android:576c5933831a9b5908a393",
+        "android_client_info": {
+          "package_name": "com.example.smart_room"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDRl5g9xtZ6MUep032bc5whEVY3lzt0jYw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

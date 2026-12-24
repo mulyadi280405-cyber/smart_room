@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_room/models/incident_report.dart';
+import 'package:smart_room/models/room_log.dart';
 import 'package:smart_room/models/smart_device.dart';
 import 'package:smart_room/models/weather_data.dart';
+import 'package:smart_room/services/auth_service.dart';
 
 void main() {
   group('SmartDevice', () {
@@ -18,6 +20,38 @@ void main() {
       expect(restored.id, 'dev-1');
       expect(restored.temperature, 27.5);
       expect(restored.isCoolerOn, isTrue);
+    });
+
+    test('toFirestore dan fromFirestore konsisten', () {
+      final device = SmartDevice(
+        id: 'dev-2',
+        name: 'Sensor Server',
+        location: 'Gedung B',
+        temperature: 30.0,
+        isCoolerOn: true,
+        updatedAt: DateTime(2026, 12, 25, 11, 0),
+      );
+      final restored = SmartDevice.fromFirestore(device.toFirestore());
+      expect(restored.name, 'Sensor Server');
+      expect(restored.isCoolerOn, isTrue);
+    });
+  });
+
+  group('RoomLog', () {
+    test('toFirestore dan fromFirestore mempertahankan data log', () {
+      final log = RoomLog(
+        id: 'log-1',
+        deviceName: 'Sensor Lab',
+        temperature: 31.2,
+        setPoint: 26.0,
+        message: 'Pendingin aktif otomatis',
+        isAlert: true,
+        createdAt: DateTime(2026, 12, 25, 12, 0),
+      );
+      final restored = RoomLog.fromFirestore(log.toFirestore());
+      expect(restored.id, 'log-1');
+      expect(restored.isAlert, isTrue);
+      expect(restored.temperature, 31.2);
     });
   });
 
@@ -50,7 +84,7 @@ void main() {
     });
   });
 
-  group('IncidentReport', () {
+  group('IncidentReport & AuthError', () {
     test('toJson tidak menyertakan id', () {
       const report = IncidentReport(
         id: 5,
@@ -60,6 +94,17 @@ void main() {
       );
       expect(report.toJson().containsKey('id'), isFalse);
       expect(report.toMap()['synced'], 0);
+    });
+
+    test('mapAuthError memetakan kode Firebase Auth ke bahasa Indonesia', () {
+      expect(
+        AuthService.mapAuthError('invalid-credential'),
+        'Email atau password salah.',
+      );
+      expect(
+        AuthService.mapAuthError('email-already-in-use'),
+        contains('terdaftar'),
+      );
     });
   });
 }

@@ -1,9 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_room/models/auth_user.dart';
 import 'package:smart_room/models/incident_report.dart';
+import 'package:smart_room/models/room_log.dart';
 import 'package:smart_room/models/smart_device.dart';
 import 'package:smart_room/models/weather_data.dart';
+import 'package:smart_room/services/auth_service.dart';
+import 'package:smart_room/services/fcm_service.dart';
+import 'package:smart_room/services/firestore_service.dart';
 import 'package:smart_room/services/weather_api_service.dart';
 import 'package:smart_room/state/automation_state.dart';
 import 'package:smart_room/state/theme_state.dart';
@@ -44,6 +50,140 @@ class FakeSettingsStorage extends Fake implements SettingsStorage {
     setPoint = 26.0;
     automationEnabled = true;
   }
+}
+
+class FakeAuthService extends Fake implements AuthService {
+  FakeAuthService({AuthUser? initialUser}) : _current = initialUser;
+
+  final _controller = StreamController<AuthUser?>.broadcast();
+  AuthUser? _current;
+  bool shouldFail = false;
+
+  @override
+  AuthUser? get currentUser => _current;
+
+  @override
+  Stream<AuthUser?> authStateChanges() async* {
+    yield _current;
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<AuthUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    if (shouldFail) throw Exception('Email atau password salah.');
+    _current = AuthUser(uid: 'uid-test', email: email, displayName: 'Tester');
+    _controller.add(_current);
+    return _current!;
+  }
+
+  @override
+  Future<AuthUser> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    if (shouldFail) throw Exception('Email sudah terdaftar.');
+    _current = AuthUser(uid: 'uid-new', email: email, displayName: name);
+    _controller.add(_current);
+    return _current!;
+  }
+
+  @override
+  Future<void> signOut() async {
+    _current = null;
+    _controller.add(null);
+  }
+
+  void dispose() {
+    _controller.close();
+  }
+}
+
+class FakeFirestoreService extends Fake implements FirestoreService {
+  final Map<String, SmartDevice> devices = {};
+  final List<RoomLog> logs = [];
+  String? savedFcmToken;
+
+  final _devicesController = StreamController<List<SmartDevice>>.broadcast();
+  final _logsController = StreamController<List<RoomLog>>.broadcast();
+
+  @override
+  Future<void> saveUserProfile({
+    required String uid,
+    required String name,
+    required String email,
+  }) async {}
+
+  @override
+  Future<void> saveFcmToken({
+    required String uid,
+    required String token,
+  }) async {
+    savedFcmToken = token;
+  }
+
+  @override
+  Future<void> saveAutomationSettings({
+    required String uid,
+    required double setPoint,
+    required bool automationEnabled,
+  }) async {}
+
+  @override
+  Stream<List<SmartDevice>> watchDevices(String uid) async* {
+    yield devices.values.toList();
+    yield* _devicesController.stream;
+  }
+
+  @override
+  Future<void> upsertDevice(String uid, SmartDevice device) async {
+    devices[device.id] = device;
+    _devicesController.add(devices.values.toList());
+  }
+
+  @override
+  Future<void> deleteDevice(String uid, String deviceId) async {
+    devices.remove(deviceId);
+    _devicesController.add(devices.values.toList());
+  }
+
+  @override
+  Stream<List<RoomLog>> watchLogs(String uid) async* {
+    yield List.of(logs);
+    yield* _logsController.stream;
+  }
+
+  @override
+  Future<void> addLog(String uid, RoomLog log) async {
+    logs.insert(0, log);
+    _logsController.add(List.of(logs));
+  }
+
+  void dispose() {
+    _devicesController.close();
+    _logsController.close();
+  }
+}
+
+class FakeFcmService extends Fake implements FcmService {
+  String? token = 'fake-fcm-token-123';
+
+  @override
+  String? get lastToken => token;
+
+  @override
+  Future<String?> initForUser(
+    String uid, {
+    required void Function(String title, String body) onForegroundMessage,
+  }) async {
+    return token;
+  }
+
+  @override
+  Future<void> stop() async {}
 }
 
 class FakeWeatherApiService extends Fake implements WeatherApiService {
@@ -172,19 +312,26 @@ class FakeDatabaseHelper extends Fake implements DatabaseHelper {
 
 Widget buildTestApp({
   required Widget home,
+  AuthService? auth,
+  FirestoreService? firestore,
+  FcmService? fcm,
   ThemeState? theme,
   AutomationState? automation,
 }) {
+  final storage = FakeSettingsStorage();
+  final fs = firestore ?? FakeFirestoreService();
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider.value(
-        value: theme ?? ThemeState(FakeSettingsStorage()),
-      ),
+      Provider<AuthService>.value(value: auth ?? FakeAuthService()),
+      Provider<FirestoreService>.value(value: fs),
+      Provider<FcmService>.value(value: fcm ?? FakeFcmService()),
+      ChangeNotifierProvider.value(value: theme ?? ThemeState(storage)),
       ChangeNotifierProvider.value(
         value: automation ??
             AutomationState(
-              storage: FakeSettingsStorage(),
+              storage: storage,
               db: FakeDatabaseHelper(),
+              firestore: fs,
             ),
       ),
     ],

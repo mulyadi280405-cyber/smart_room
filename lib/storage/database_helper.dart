@@ -54,8 +54,6 @@ class DatabaseHelper {
     );
   }
 
-  // --- CRUD devices_cache ---
-
   Future<void> insertDevice(SmartDevice device) async {
     final db = await database;
     await db.insert(
@@ -108,8 +106,6 @@ class DatabaseHelper {
     return Sqflite.firstIntValue(rows) ?? 0;
   }
 
-  // --- CRUD weather_cache ---
-
   Future<void> saveWeatherCache(WeatherData weather) async {
     final db = await database;
     await db.transaction((txn) async {
@@ -134,8 +130,6 @@ class DatabaseHelper {
     final db = await database;
     return db.delete('weather_cache');
   }
-
-  // --- CRUD pending_reports ---
 
   Future<int> insertReport(IncidentReport report) async {
     final db = await database;

@@ -85,7 +85,9 @@ class DeviceDetailPage extends StatelessWidget {
                         ),
                       ),
                       Chip(
-                        label: Text('Set Point: ${setPoint.toStringAsFixed(1)} °C'),
+                        label: Text(
+                          'Set Point: ${setPoint.toStringAsFixed(1)} °C',
+                        ),
                       ),
                     ],
                   ),
@@ -99,6 +101,7 @@ class DeviceDetailPage extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           Slider(
+            key: const Key('temp_slider'),
             min: 16,
             max: 40,
             divisions: 48,

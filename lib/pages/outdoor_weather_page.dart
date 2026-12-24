@@ -92,7 +92,9 @@ class _OutdoorWeatherPageState extends State<OutdoorWeatherPage> {
         onPressed: () async {
           await Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const CreateReportPage()),
+            MaterialPageRoute(
+              builder: (context) => CreateReportPage(repository: _repo),
+            ),
           );
           _loadPending();
         },

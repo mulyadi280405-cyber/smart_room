@@ -18,8 +18,6 @@ class SmartRoomRepository {
   final WeatherApiService _api;
   final DatabaseHelper _db;
 
-  /// Pola offline-first: coba ambil dari Open-Meteo lalu simpan ke SQLite.
-  /// Jika gagal dan cache tersedia, kembalikan cache dengan fromCache = true.
   Future<WeatherResult> loadOutdoorWeather() async {
     try {
       final weather = await _api.fetchOutdoorWeather();
@@ -32,8 +30,6 @@ class SmartRoomRepository {
     }
   }
 
-  /// Kirim laporan insiden suhu (POST). Jika offline/gagal, simpan sebagai
-  /// draf lokal pada SQLite dan kembalikan null.
   Future<IncidentReport?> submitOrSaveReport(String title, String body) async {
     final draft = IncidentReport(
       title: title,
@@ -52,7 +48,6 @@ class SmartRoomRepository {
 
   Future<List<IncidentReport>> getPendingReports() => _db.getPendingReports();
 
-  /// Sinkronisasi semua draf laporan yang masih pending satu per satu.
   Future<int> syncPendingReports() async {
     final pending = await _db.getPendingReports();
     var count = 0;

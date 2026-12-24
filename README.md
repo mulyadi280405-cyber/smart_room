@@ -4,11 +4,14 @@ Aplikasi Flutter untuk pantau suhu ruangan dan atur pendingin lab otomatis. Dibu
 
 ## Anggota Kelompok
 - Muhammad Mulyadi Sukri (241011140)
-- Jeremia Anderson Sipayung (241011096)
-- M Haydar (241011132)
+- [Nama Anggota 2] ([NIM])
+- [Nama Anggota 3] ([NIM])
 
 ## Fitur yang Sudah Jalan
+- Autentikasi Firebase Auth (login, daftar akun, dan AuthGate otomatis).
 - Dasbor perangkat sensor: lihat suhu tiap ruangan, tambah/hapus perangkat, dan simulasi ubah suhu.
+- Sinkronisasi realtime Cloud Firestore per akun (`users/{uid}/devices` dan `users/{uid}/logs`) lengkap dengan aturan keamanan (`firestore.rules`).
+- Notifikasi push FCM (simpan `fcmToken` ke Firestore serta terima pesan foreground dan background).
 - Aturan otomasi: atur batas suhu (set point) dan saklar otomasi pendingin pakai Provider.
 - Cuaca luar: ambil suhu sekitar Parepare dari API Open-Meteo lalu bandingkan dengan rata-rata suhu ruangan.
 - Laporan insiden: kirim laporan lewat POST ke JSONPlaceholder. Kalau sedang offline, laporan disimpan dulu jadi draf dan bisa dikirim ulang saat online.
@@ -16,11 +19,11 @@ Aplikasi Flutter untuk pantau suhu ruangan dan atur pendingin lab otomatis. Dibu
 - Log kejadian: riwayat perubahan suhu dan status pendingin, bisa dicari dan difilter khusus peringatan.
 
 ## Rencana Selanjutnya
-- Login email/password pakai Firebase Auth.
-- Sinkronisasi data perangkat dan log ke Firestore + notifikasi FCM.
-- Lengkapi unit/widget/integration test dan build APK release.
+- App icon, splash screen, signing keystore, dan build APK/AAB release.
+- Dokumentasi profiling Flutter DevTools.
 
-## API yang Dipakai
+## API dan Layanan yang Dipakai
+- Firebase Authentication, Cloud Firestore, dan Firebase Cloud Messaging (FCM).
 - Open-Meteo (`https://api.open-meteo.com/v1/forecast`) untuk data cuaca luar.
 - JSONPlaceholder (`https://jsonplaceholder.typicode.com/posts`) untuk tes kirim laporan insiden.
 
@@ -41,4 +44,10 @@ Untuk cek kode dan jalankan test:
 ```bash
 flutter analyze
 flutter test
+```
+
+Untuk jalankan integration test di emulator/HP:
+
+```bash
+flutter test integration_test/app_test.dart
 ```

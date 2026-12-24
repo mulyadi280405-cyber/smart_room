@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/auth_user.dart';
+import '../services/auth_service.dart';
 import '../state/automation_state.dart';
 import '../state/theme_state.dart';
 import 'automation_page.dart';
@@ -9,7 +11,9 @@ import 'outdoor_weather_page.dart';
 import 'settings_page.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({super.key, this.user});
+
+  final AuthUser? user;
 
   Future<void> _showAddDeviceDialog(BuildContext context) async {
     final formKey = GlobalKey<FormState>();
@@ -27,6 +31,7 @@ class DashboardPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(
+                key: const Key('add_device_name'),
                 controller: nameController,
                 decoration: const InputDecoration(
                   labelText: 'Nama Perangkat',
@@ -37,6 +42,7 @@ class DashboardPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               TextFormField(
+                key: const Key('add_device_location'),
                 controller: locationController,
                 decoration: const InputDecoration(
                   labelText: 'Lokasi Ruangan',
@@ -55,6 +61,7 @@ class DashboardPage extends StatelessWidget {
             child: const Text('Batal'),
           ),
           ElevatedButton(
+            key: const Key('add_device_save'),
             onPressed: () async {
               if (!formKey.currentState!.validate()) return;
               await automation.addDevice(
@@ -74,7 +81,7 @@ class DashboardPage extends StatelessWidget {
 
     if (added == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Perangkat disimpan ke SQLite')),
+        const SnackBar(content: Text('Perangkat disimpan (SQLite & Cloud)')),
       );
     }
   }
@@ -85,6 +92,13 @@ class DashboardPage extends StatelessWidget {
     final setPoint = context.select<AutomationState, double>((s) => s.setPoint);
     final autoOn =
         context.select<AutomationState, bool>((s) => s.automationEnabled);
+    final cloudSynced =
+        context.select<AutomationState, bool>((s) => s.isCloudSynced);
+
+    final displayName = user?.displayName?.isNotEmpty == true
+        ? user!.displayName!
+        : 'Pengguna SmartRoom';
+    final email = user?.email ?? 'Mode Lokal';
 
     return Scaffold(
       appBar: AppBar(
@@ -107,21 +121,25 @@ class DashboardPage extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: Color(0xFF0D47A1)),
+            DrawerHeader(
+              decoration: const BoxDecoration(color: Color(0xFF0D47A1)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(Icons.thermostat, color: Colors.white, size: 40),
-                  SizedBox(height: 8),
+                  const Icon(Icons.thermostat, color: Colors.white, size: 36),
+                  const SizedBox(height: 8),
                   Text(
-                    'SmartRoom Lab',
-                    style: TextStyle(color: Colors.white, fontSize: 18),
+                    displayName,
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    'Monitoring & Otomasi Suhu',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                    email,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -146,7 +164,7 @@ class DashboardPage extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.wb_sunny),
-              title: const Text('Cuaca Luar (API)'),
+              title: const Text('Cuaca Luar'),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -178,7 +196,7 @@ class DashboardPage extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const SettingsPage(),
+                    builder: (context) => SettingsPage(user: user),
                   ),
                 );
               },
@@ -192,10 +210,21 @@ class DashboardPage extends StatelessWidget {
                 onChanged: (v) => context.read<ThemeState>().setDark(v),
               ),
             ),
+            ListTile(
+              key: const Key('drawer_logout'),
+              leading: const Icon(Icons.logout, color: Colors.red),
+              title: const Text('Keluar'),
+              onTap: () async {
+                final auth = context.read<AuthService>();
+                Navigator.pop(context);
+                await auth.signOut();
+              },
+            ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        key: const Key('fab_add_device'),
         icon: const Icon(Icons.add),
         label: const Text('Perangkat'),
         onPressed: () => _showAddDeviceDialog(context),
@@ -212,8 +241,10 @@ class DashboardPage extends StatelessWidget {
               title: Text(
                 'Otomasi: ${autoOn ? "Aktif" : "Manual"}',
               ),
-              subtitle:
-                  Text('Set point suhu: ${setPoint.toStringAsFixed(1)} °C'),
+              subtitle: Text(
+                'Set point: ${setPoint.toStringAsFixed(1)} °C • '
+                '${cloudSynced ? "Cloud realtime aktif" : "Cache lokal"}',
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(
                 context,
