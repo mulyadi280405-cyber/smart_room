@@ -4,8 +4,8 @@ Aplikasi Flutter untuk pantau suhu ruangan dan atur pendingin lab otomatis. Dibu
 
 ## Anggota Kelompok
 - Muhammad Mulyadi Sukri (241011140)
-- [Nama Anggota 2] ([NIM])
-- [Nama Anggota 3] ([NIM])
+- Jeremia Anderason Sipayung (241011096)
+- M Haydar (241011132)
 
 ## Fitur yang Sudah Jalan
 - Autentikasi Firebase Auth (login, daftar akun, dan AuthGate otomatis).
