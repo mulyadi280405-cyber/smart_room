@@ -11,6 +11,74 @@ import 'settings_page.dart';
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
+  Future<void> _showAddDeviceDialog(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
+    final locationController = TextEditingController();
+    final automation = context.read<AutomationState>();
+
+    final added = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Tambah Perangkat Sensor'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Nama Perangkat',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: locationController,
+                decoration: const InputDecoration(
+                  labelText: 'Lokasi Ruangan',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Lokasi wajib diisi'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (!formKey.currentState!.validate()) return;
+              await automation.addDevice(
+                name: nameController.text.trim(),
+                location: locationController.text.trim(),
+              );
+              if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+
+    nameController.dispose();
+    locationController.dispose();
+
+    if (added == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Perangkat disimpan ke SQLite')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final devices = context.watch<AutomationState>().devices;
@@ -127,8 +195,13 @@ class DashboardPage extends StatelessWidget {
           ],
         ),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        icon: const Icon(Icons.add),
+        label: const Text('Perangkat'),
+        onPressed: () => _showAddDeviceDialog(context),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
         children: [
           Card(
             child: ListTile(
@@ -151,31 +224,37 @@ class DashboardPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          ...devices.map(
-            (device) => Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor:
-                      device.isCoolerOn ? Colors.blue : Colors.grey,
-                  child: const Icon(Icons.ac_unit, color: Colors.white),
-                ),
-                title: Text(device.name),
-                subtitle: Text(
-                  '${device.location} • Pendingin: ${device.isCoolerOn ? "ON" : "OFF"}',
-                ),
-                trailing: Text(
-                  '${device.temperature.toStringAsFixed(1)} °C',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => DeviceDetailPage(device: device),
+          if (devices.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: Text('Belum ada perangkat sensor')),
+            )
+          else
+            ...devices.map(
+              (device) => Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor:
+                        device.isCoolerOn ? Colors.blue : Colors.grey,
+                    child: const Icon(Icons.ac_unit, color: Colors.white),
+                  ),
+                  title: Text(device.name),
+                  subtitle: Text(
+                    '${device.location} • Pendingin: ${device.isCoolerOn ? "ON" : "OFF"}',
+                  ),
+                  trailing: Text(
+                    '${device.temperature.toStringAsFixed(1)} °C',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => DeviceDetailPage(device: device),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

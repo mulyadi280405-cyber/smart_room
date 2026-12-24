@@ -3,17 +3,25 @@ import 'package:provider/provider.dart';
 import 'pages/welcome_page.dart';
 import 'state/automation_state.dart';
 import 'state/theme_state.dart';
+import 'storage/settings_storage.dart';
 
 class AppColors {
   static const Color primary = Color(0xFF0D47A1);
 }
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final storage = SettingsStorage();
+  final theme = ThemeState(storage);
+  final automation = AutomationState(storage: storage);
+  await Future.wait([theme.load(), automation.load()]);
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ThemeState()),
-        ChangeNotifierProvider(create: (_) => AutomationState()),
+        ChangeNotifierProvider.value(value: theme),
+        ChangeNotifierProvider.value(value: automation),
       ],
       child: const SmartRoomApp(),
     ),

@@ -4,15 +4,22 @@ import 'package:provider/provider.dart';
 import 'package:smart_room/main.dart';
 import 'package:smart_room/state/automation_state.dart';
 import 'package:smart_room/state/theme_state.dart';
+import 'helpers/fakes.dart';
 
 void main() {
   testWidgets('WelcomePage tampil dan navigasi ke DashboardPage berjalan',
       (tester) async {
+    final storage = FakeSettingsStorage();
+    final db = FakeDatabaseHelper();
+    final theme = ThemeState(storage);
+    final automation = AutomationState(storage: storage, db: db);
+    await automation.load();
+
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => ThemeState()),
-          ChangeNotifierProvider(create: (_) => AutomationState()),
+          ChangeNotifierProvider.value(value: theme),
+          ChangeNotifierProvider.value(value: automation),
         ],
         child: const SmartRoomApp(),
       ),
