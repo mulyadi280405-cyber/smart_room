@@ -24,6 +24,7 @@ class DashboardPage extends StatelessWidget {
     final added = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: const Text('Tambah Perangkat Sensor'),
         content: Form(
           key: formKey,
@@ -76,8 +77,7 @@ class DashboardPage extends StatelessWidget {
       ),
     );
 
-    nameController.dispose();
-    locationController.dispose();
+    
 
     if (added == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
